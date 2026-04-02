@@ -141,23 +141,6 @@ function IntroScreen({
         >
           How do you feel
         </motion.h1>
-        <motion.h1
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.55, type: "spring", stiffness: 100 }}
-          className="text-4xl sm:text-6xl md:text-7xl font-light tracking-tight leading-none mt-2"
-          style={{
-            background: `linear-gradient(90deg, ${displayMood.accent}, white, ${displayMood.accent})`,
-            backgroundSize: "200% auto",
-            WebkitBackgroundClip: "text",
-            WebkitTextFillColor: "transparent",
-            backgroundClip: "text",
-            animation: "shimmer 3s linear infinite",
-            transition: "all 0.8s ease",
-          }}
-        >
-          right now?
-        </motion.h1>
       </div>
 
       {/* Subtitle tagline — changes on hover */}
