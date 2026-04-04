@@ -1,3 +1,18 @@
 <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect width="180" height="180" rx="36" fill="#FF3C00"/>
+	<defs>
+		<radialGradient id="bg" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(56 44) rotate(52) scale(130 130)">
+			<stop stop-color="#7DD3FC"/>
+			<stop offset="0.52" stop-color="#38BDF8"/>
+			<stop offset="1" stop-color="#0F172A"/>
+		</radialGradient>
+		<linearGradient id="wave" x1="32" y1="124" x2="148" y2="60" gradientUnits="userSpaceOnUse">
+			<stop stop-color="#F8FAFC"/>
+			<stop offset="1" stop-color="#C4B5FD"/>
+		</linearGradient>
+	</defs>
+	<rect width="180" height="180" rx="42" fill="url(#bg)"/>
+	<circle cx="126" cy="52" r="20" fill="#E2E8F0" fill-opacity="0.18"/>
+	<path d="M35 112C51 92 67 82 90 82C111 82 126 92 145 112" stroke="url(#wave)" stroke-width="10" stroke-linecap="round"/>
+	<path d="M43 133C58 121 72 115 90 115C108 115 123 121 137 133" stroke="#E0F2FE" stroke-opacity="0.9" stroke-width="8" stroke-linecap="round"/>
+	<path d="M58 61C69 55 79 52 90 52C101 52 111 55 122 61" stroke="#F8FAFC" stroke-opacity="0.85" stroke-width="6" stroke-linecap="round"/>
 </svg>
