@@ -26,6 +26,8 @@ interface Track {
   artworkUrl: string;
 }
 
+type LikedTracksByMood = Record<MoodId, Track[]>;
+
 const MOOD_SEARCH_TERMS: Record<MoodId, string> = {
   calm: "ambient calm spa",
   focus: "lofi beats instrumental",
@@ -35,6 +37,15 @@ const MOOD_SEARCH_TERMS: Record<MoodId, string> = {
 
 const MAX_RESULTS = 12;
 const LIKED_TRACKS_STORAGE_KEY = "moodscape-liked-tracks";
+
+function createEmptyLikedTracksByMood(): LikedTracksByMood {
+  return {
+    calm: [],
+    focus: [],
+    dreamy: [],
+    chaos: [],
+  };
+}
 
 function isStoredTrack(value: unknown): value is Track {
   if (!value || typeof value !== "object") return false;
@@ -46,6 +57,23 @@ function isStoredTrack(value: unknown): value is Track {
     typeof maybeTrack.artist === "string" &&
     typeof maybeTrack.previewUrl === "string" &&
     typeof maybeTrack.artworkUrl === "string"
+  );
+}
+
+function isLikedTracksByMood(value: unknown): value is LikedTracksByMood {
+  if (!value || typeof value !== "object") return false;
+
+  const maybeTracks = value as Partial<Record<MoodId, unknown>>;
+
+  return (
+    Array.isArray(maybeTracks.calm) &&
+    Array.isArray(maybeTracks.focus) &&
+    Array.isArray(maybeTracks.dreamy) &&
+    Array.isArray(maybeTracks.chaos) &&
+    maybeTracks.calm.every(isStoredTrack) &&
+    maybeTracks.focus.every(isStoredTrack) &&
+    maybeTracks.dreamy.every(isStoredTrack) &&
+    maybeTracks.chaos.every(isStoredTrack)
   );
 }
 
@@ -84,9 +112,12 @@ export function AudioPlayer({ mood }: Props) {
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
-  const [likedTracks, setLikedTracks] = useState<Track[]>([]);
+  const [likedTracksByMood, setLikedTracksByMood] = useState<LikedTracksByMood>(
+    createEmptyLikedTracksByMood(),
+  );
 
   const activeTrack = tracks[trackIndex] ?? null;
+  const likedTracks = likedTracksByMood[mood.id];
   const likedTrackIds = useMemo(() => new Set(likedTracks.map((track) => track.id)), [likedTracks]);
   const isActiveTrackLiked = activeTrack ? likedTrackIds.has(activeTrack.id) : false;
 
@@ -99,17 +130,27 @@ export function AudioPlayer({ mood }: Props) {
       if (!raw) return;
 
       const parsed = JSON.parse(raw) as unknown;
+
       if (Array.isArray(parsed)) {
-        setLikedTracks(parsed.filter(isStoredTrack));
+        const legacyTracks = parsed.filter(isStoredTrack);
+        setLikedTracksByMood({
+          ...createEmptyLikedTracksByMood(),
+          [mood.id]: legacyTracks,
+        });
+        return;
+      }
+
+      if (isLikedTracksByMood(parsed)) {
+        setLikedTracksByMood(parsed);
       }
     } catch {
-      setLikedTracks([]);
+      setLikedTracksByMood(createEmptyLikedTracksByMood());
     }
   }, []);
 
   useEffect(() => {
-    window.localStorage.setItem(LIKED_TRACKS_STORAGE_KEY, JSON.stringify(likedTracks));
-  }, [likedTracks]);
+    window.localStorage.setItem(LIKED_TRACKS_STORAGE_KEY, JSON.stringify(likedTracksByMood));
+  }, [likedTracksByMood]);
 
   useEffect(() => {
     tracksCountRef.current = tracks.length;
@@ -265,12 +306,16 @@ export function AudioPlayer({ mood }: Props) {
   function toggleLike() {
     if (!activeTrack) return;
 
-    setLikedTracks((prev) => {
-      if (prev.some((track) => track.id === activeTrack.id)) {
-        return prev.filter((track) => track.id !== activeTrack.id);
-      }
+    setLikedTracksByMood((prev) => {
+      const moodTracks = prev[mood.id];
+      const alreadyLiked = moodTracks.some((track) => track.id === activeTrack.id);
 
-      return [...prev, activeTrack];
+      return {
+        ...prev,
+        [mood.id]: alreadyLiked
+          ? moodTracks.filter((track) => track.id !== activeTrack.id)
+          : [...moodTracks, activeTrack],
+      };
     });
   }
 
